@@ -1002,14 +1002,9 @@ const App: React.FC = () => {
       if (user) {
         setCurrentUser(user);
         // If user has an institution, load it
-        if (user.institutionId && user.institutionId !== 'squadran') { // 'squadran' is system
-          // We might need a direct getInstitutionById or search.
-          // Since we don't have getInstitutionById exposed in db (only ByCode), we can reuse getInstitutions or add one.
-          // Efficient way: getInstitutions() and find? Or just find by code if we knew it.
-          // User profile has institutionId.
-          const allInsts = await db.getInstitutions();
-          const inst = allInsts.find(i => i.id === user.institutionId);
-          if (inst) setCurrentInstitution(inst);
+        if (user.institutionId && user.institutionId !== 'squadran') {
+          // Note: We don't auto-set currentInstitution here anymore to ensure they see the landing page first.
+          // The institution will be set when they enter the code on the Unified Portal.
         }
         if (user.role === UserRole.SUPER_ADMIN) {
           setIsSuperAdminMode(true);
@@ -1021,8 +1016,7 @@ const App: React.FC = () => {
       } else {
         setCurrentUser(null);
         setIsSuperAdminMode(false);
-        // Try to restore institution from local storage if no user
-        const lastCode = localStorage.getItem('last_institution_code');
+        // Removed auto-restoration of institution from local storage to ensure landing page is shown first.
 
         // --- PERSISTENT AUTH IMPLEMENTATION ---
         const savedUser = localStorage.getItem('squadran_current_user');
@@ -1035,11 +1029,8 @@ const App: React.FC = () => {
             setCurrentUser(userFromDb);
             if (userFromDb.role === UserRole.SUPER_ADMIN) setIsSuperAdminMode(true);
 
-            // Ensure institution is loaded for this user
             if (userFromDb.institutionId && userFromDb.institutionId !== 'squadran' && !currentInstitution) {
-              const insts = await db.getInstitutions();
-              const userInst = insts.find(i => i.id === userFromDb.institutionId);
-              if (userInst) setCurrentInstitution(userInst);
+              // Note: We don't auto-set currentInstitution here anymore to ensure they see the landing page first.
             }
 
             setCurrentView(userFromDb.role === UserRole.INSTITUTION_ADMIN ? ViewType.ADMIN_DASHBOARD : ViewType.NEWSLETTER);
@@ -1050,15 +1041,7 @@ const App: React.FC = () => {
       }
     });
 
-    // Check localStorage for institution immediately on mount too
-    const init = async () => {
-      const lastCode = localStorage.getItem('last_institution_code');
-      if (lastCode) {
-        const inst = await db.getInstitutionByCode(lastCode);
-        if (inst) setCurrentInstitution(inst);
-      }
-    };
-    init();
+    // Auto-restoration of institution from local storage removed to ensure landing page is shown first as per user request.
 
     return () => unsubscribe();
   }, []);
@@ -1179,7 +1162,7 @@ const App: React.FC = () => {
 
     setShowCreateModal(false);
     refreshPosts();
-    alert("Post submitted for verification!");
+    alert("Post published successfully!");
   };
 
   const handleBackToHome = () => {
@@ -1271,11 +1254,21 @@ const App: React.FC = () => {
                   <input value={regName} onChange={e => setRegName(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Full Name" />
                   <input value={regBatch} onChange={e => setRegBatch(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Batch Year" />
                   {loginTab === 'STUDENT' ? (
-                    <input value={regEmail} onChange={e => setRegEmail(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Institute Email" />
+                    <div>
+                      <input value={regEmail} onChange={e => setRegEmail(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Institute Email" />
+                      {currentInstitution.emailDomain && (
+                        <p className="text-[10px] text-slate-400 ml-2 mt-1 font-medium italic">Required: @{currentInstitution.emailDomain.replace(/^@/, '')}</p>
+                      )}
+                    </div>
                   ) : (
                     <>
                       <input value={regRoll} onChange={e => setRegRoll(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Roll No / ID" />
-                      <input value={regEmail} onChange={e => setRegEmail(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Email" />
+                      <div>
+                        <input value={regEmail} onChange={e => setRegEmail(e.target.value)} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-bold" placeholder="Email" />
+                        {currentInstitution.emailDomain && (
+                          <p className="text-[10px] text-slate-400 ml-2 mt-1 font-medium italic">Required: @{currentInstitution.emailDomain.replace(/^@/, '')}</p>
+                        )}
+                      </div>
                       <textarea value={regBio} onChange={e => setRegBio(e.target.value)} rows={2} className="w-full p-3 bg-slate-50 rounded-2xl outline-none font-medium" placeholder="Current Role / Bio" />
                     </>
                   )}
@@ -1303,6 +1296,11 @@ const App: React.FC = () => {
                 <button onClick={handleGoogleLogin} className="w-full py-4 bg-slate-100 text-slate-800 rounded-2xl font-bold hover:bg-slate-200 transition-all flex justify-center items-center gap-2">
                   <img src="https://cdn-icons-png.flaticon.com/512/300/300221.png" className="w-5 h-5" alt="G" /> Sign in with Google
                 </button>
+                {currentInstitution.emailDomain && (
+                  <p className="text-[10px] text-slate-400 text-center mt-2 font-medium">
+                    Please use your institution account (@{currentInstitution.emailDomain.replace(/^@/, '')})
+                  </p>
+                )}
               </div>
             )}
 

@@ -1,20 +1,21 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
 // Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-    apiKey: "AIzaSyAoJVSzA6-jXn2-yLlnKDn4lwdI0aErUYY",
-    authDomain: "nexora-c6328.firebaseapp.com",
-    projectId: "nexora-c6328",
-    storageBucket: "nexora-c6328.firebasestorage.app",
-    messagingSenderId: "15743908748",
-    appId: "1:15743908748:web:725e12079715bc711e34a9",
-    measurementId: "G-HP6K7QRYWE"
+  apiKey: "AIzaSyCBvnFPyUKirJCHszjIgRWh_tBfYqvt0Ok",
+  authDomain: "nexora-fb7c6.firebaseapp.com",
+  projectId: "nexora-fb7c6",
+  storageBucket: "nexora-fb7c6.firebasestorage.app",
+  messagingSenderId: "399099495512",
+  appId: "1:399099495512:web:46af1e4cea301a150e362d",
+  measurementId: "G-09CDHP35KF"
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const analytics = getAnalytics(app);
-
-export { app, analytics };

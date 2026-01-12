@@ -53,7 +53,8 @@ export const db = {
                 code: 'NFSU',
                 logo: 'https://cdn-icons-png.flaticon.com/512/3413/3413535.png',
                 description: 'National Forensic Sciences University',
-                themeColor: '#FF725E'
+                themeColor: '#FF725E',
+                emailDomain: 'nfsu.ac.in'
             },
             {
                 id: 'inst_iit',
@@ -61,7 +62,8 @@ export const db = {
                 code: 'IITD',
                 logo: 'https://cdn-icons-png.flaticon.com/512/2997/2997274.png',
                 description: 'Indian Institute of Technology Delhi',
-                themeColor: '#6C63FF'
+                themeColor: '#6C63FF',
+                emailDomain: 'iitd.ac.in'
             }
         ];
 
@@ -238,18 +240,12 @@ export const db = {
 
     validateEmailDomain: (email: string, domain?: string): boolean => {
         if (!domain) return true; // No restriction
-        // Normalize
-        const emailLower = email.toLowerCase();
-        const domainLower = domain.toLowerCase();
 
-        // Handle exact domain match (e.g. "@nfsu.ac.in") or generic part (e.g. "nfsu")
-        // If domain starts with @, check suffix
-        if (domainLower.startsWith('@')) {
-            return emailLower.endsWith(domainLower);
-        }
-        // Else check if email contains the pattern (or stricter: ends with @domain.com or .domain.com)
-        // For flexibility as requested: "pattern or standard part"
-        return emailLower.includes(domainLower);
+        const emailLower = email.toLowerCase();
+        const domainLower = domain.toLowerCase().replace(/^@/, ''); // Remove leading @ if present
+
+        // Strict domain check: ensure the email ends with '@domain.com'
+        return emailLower.endsWith(`@${domainLower}`);
     },
 
     loginWithGoogle: async (institutionId: string, role: UserRole): Promise<{ user: UserProfile | null, error?: string, isNewUser?: boolean }> => {
@@ -539,7 +535,7 @@ export const db = {
             likes: 0,
             likedBy: [],
             comments: [],
-            status: 'PENDING'
+            status: 'VERIFIED'
         };
         await setDoc(ref, newPost);
     },
